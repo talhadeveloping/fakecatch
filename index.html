@@ -3,125 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FakeCatch — Scam &amp; Phishing Message Detector</title>
-  <!-- Member 1: Talha Kayani (2640248) | Air University, Karachi Campus -->
+  <title>FakeCatch — Scam Message Detector</title>
+  <!-- Bootstrap 5 for simple, responsive layout -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Left Navigation Menu (Member 1) -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">FC</div>
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-dark top-nav">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <img src="logo.jpg" alt="FakeCatch Logo" class="nav-logo">
         <div>
-          <div class="brand-name">FakeCatch</div>
-          <div class="brand-sub">Scam &amp; Phishing Detector</div>
+          <div class="fw-bold fs-5 lh-1">FakeCatch</div>
+          <small class="nav-subtitle">Scam &amp; Phishing Detector</small>
         </div>
+      </a>
+
+      <div class="d-flex gap-2">
+        <button id="tabScanBtn" class="btn btn-light btn-sm fw-semibold" type="button">Scan Message</button>
+        <button id="tabHistoryBtn" class="btn btn-outline-light btn-sm fw-semibold" type="button">Scan History</button>
       </div>
+    </div>
+  </nav>
 
-      <nav class="nav-menu" aria-label="Main menu">
-        <button class="nav-btn active" type="button" data-tab="scanner">1. Scan Message</button>
-        <button class="nav-btn" type="button" data-tab="history">2. Scan History</button>
-        <button class="nav-btn" type="button" data-tab="quiz">3. Practice Quiz</button>
-      </nav>
+  <!-- Main Content -->
+  <main class="container my-4">
+    <!-- VIEW 1: SCAN MESSAGE -->
+    <section id="scanSection">
+      <div class="row g-4">
+        <!-- Input Card -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h2 class="h5 fw-bold mb-1">Paste Suspicious Message</h2>
+              <p class="text-muted small mb-3">Paste any SMS, WhatsApp, or email text below to check for scam signs.</p>
 
-      <div class="sidebar-footer">
-        <div class="team-label">AICT Project Team</div>
-        <div class="team-item">Talha Kayani &bull; 2640248</div>
-        <div class="team-item">Bhavish Kumar &bull; 2640244</div>
-        <div class="team-item">Suneel Kumar &bull; 2640263</div>
-      </div>
-    </aside>
+              <label for="msgInput" class="form-label fw-semibold">Message Text</label>
+              <textarea
+                id="msgInput"
+                class="form-control mb-2"
+                rows="6"
+                maxlength="2000"
+                placeholder="Example: URGENT! Your account is blocked. Send code to verify account..."
+              ></textarea>
 
-    <!-- Main Workspace -->
-    <div class="main-area">
-      <header class="topbar">
-        <div>
-          <h1 id="pageTitle">Scan Message</h1>
-          <p class="topbar-sub">100% offline &amp; private &mdash; built with HTML, CSS &amp; JavaScript.</p>
-        </div>
-        <div class="topbar-actions">
-          <span class="pill-offline">Offline Ready</span>
-          <button id="themeBtn" type="button" class="btn-secondary">Dark Mode</button>
-        </div>
-      </header>
+              <div class="d-flex justify-content-between small mb-3">
+                <span id="charCount" class="text-muted">0 / 2000 characters</span>
+                <span id="errorMsg" class="text-danger fw-semibold"></span>
+              </div>
 
-      <!-- TAB 1: MESSAGE SCANNER (Member 1 Input + Member 2 Detection) -->
-      <section id="tab-scanner" class="tab-panel active">
-        <div class="grid-2">
-          <div class="card">
-            <h2 class="card-title">Paste Suspicious SMS, WhatsApp, or Email</h2>
-            <p class="card-desc">Member 1 validates your text, then calls Member 2's detection engine.</p>
-
-            <textarea
-              id="msgInput"
-              rows="6"
-              maxlength="2000"
-              placeholder="Paste a message here (e.g. URGENT! Verify account and share OTP at http://bank-verify.xyz)"
-            ></textarea>
-
-            <div class="meta-row">
-              <span id="charCount">0 / 2,000 characters</span>
-              <span id="inputError" class="error-text"></span>
-            </div>
-
-            <div class="btn-row">
-              <button id="scanBtn" type="button" class="btn-primary">Scan Message</button>
-              <button id="exampleBtn" type="button" class="btn-secondary">Try Example</button>
-              <button id="clearBtn" type="button" class="btn-ghost">Clear</button>
-            </div>
-
-            <div id="previewWrap" class="preview-wrap hidden">
-              <div class="preview-label">Highlighted Red-Flag Preview</div>
-              <div id="highlightedText" class="preview-box"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Analysis Results</h2>
-            <p class="card-desc" id="scanTimeText">Waiting for a message to scan.</p>
-
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 120 120" aria-label="Risk score gauge">
-                <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
-                <circle id="gaugeProgress" class="gauge-progress" cx="60" cy="60" r="50"></circle>
-              </svg>
-              <div class="gauge-center">
-                <span id="scoreValue" class="score-num">0</span>
-                <span class="score-den">/ 100</span>
+              <div class="d-flex flex-wrap gap-2">
+                <button id="scanBtn" type="button" class="btn btn-primary fw-semibold flex-grow-1">Scan Message</button>
+                <button id="exampleBtn" type="button" class="btn btn-outline-secondary">Try Example</button>
+                <button id="clearBtn" type="button" class="btn btn-outline-danger">Clear</button>
               </div>
             </div>
-
-            <div id="verdictBadge" class="verdict neutral">READY TO SCAN</div>
-
-            <div id="flagsContainer" class="flags-grid">
-              <div class="empty-flags">Paste a message and click <strong>Scan Message</strong>.</div>
-            </div>
-
-            <div id="adviceBox" class="advice-box hidden"></div>
           </div>
         </div>
-      </section>
 
-      <!-- TAB 2: SCAN HISTORY & FILE EXPORT (Member 3) -->
-      <section id="tab-history" class="tab-panel">
-        <div class="card">
-          <div class="history-head">
-            <div>
-              <h2 class="card-title">Previous Scan Records</h2>
-              <p class="card-desc">Saved in browser storage. Export anytime as <code>scan_history.txt</code>.</p>
+        <!-- Result Card -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h2 class="h5 fw-bold mb-1">Scan Result</h2>
+              <p id="scanTime" class="text-muted small mb-3">No message scanned yet.</p>
+
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold">Risk Score</span>
+                <span id="scoreText" class="fw-bold fs-4">0 / 100</span>
+              </div>
+
+              <div class="progress mb-3 score-bar">
+                <div id="scoreBar" class="progress-bar bg-primary" style="width: 0%;"></div>
+              </div>
+
+              <div id="verdictBox" class="alert alert-secondary fw-bold text-center py-2 mb-3">
+                Ready to scan
+              </div>
+
+              <h3 class="h6 fw-bold">Matched Words &amp; Red Flags</h3>
+              <ul id="flagList" class="list-group list-group-flush mb-3">
+                <li class="list-group-item text-muted small px-0">No red flags checked yet.</li>
+              </ul>
+
+              <div id="adviceBox" class="small text-muted"></div>
             </div>
-            <div class="btn-row">
-              <button id="downloadTxtBtn" type="button" class="btn-primary">Download scan_history.txt</button>
-              <button id="clearHistoryBtn" type="button" class="btn-ghost">Clear History</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SCAN HISTORY -->
+    <section id="historySection" class="d-none">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-0">Previous Scan History</h2>
+              <small class="text-muted">Saved in your browser. Export anytime as scan_history.txt.</small>
+            </div>
+            <div class="d-flex gap-2">
+              <button id="downloadBtn" type="button" class="btn btn-primary btn-sm fw-semibold">Download scan_history.txt</button>
+              <button id="clearHistoryBtn" type="button" class="btn btn-outline-danger btn-sm">Clear History</button>
             </div>
           </div>
 
-          <div id="historyStatus" class="status-msg hidden"></div>
+          <div id="historyAlert" class="alert alert-info py-2 small d-none"></div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+              <thead class="table-dark">
                 <tr>
                   <th>Message Preview</th>
                   <th>Date &amp; Time</th>
@@ -130,41 +122,24 @@
                 </tr>
               </thead>
               <tbody id="historyBody">
-                <tr><td colspan="4" class="empty-row">No scan records saved yet.</td></tr>
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-3">No scan records saved yet.</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+  </main>
 
-      <!-- TAB 3: PRACTICE QUIZ -->
-      <section id="tab-quiz" class="tab-panel">
-        <div class="card quiz-card">
-          <div class="history-head">
-            <div>
-              <h2 class="card-title">Scam-Spotting Practice Quiz</h2>
-              <p class="card-desc">Test your instincts on safe vs. phishing messages.</p>
-            </div>
-            <span id="quizScoreBadge" class="pill-offline">Score: 0 / 0</span>
-          </div>
+  <footer class="container text-center text-muted small py-3 border-top">
+    Air University, Karachi Campus &bull; AICT Project &bull; Talha Kayani (2640248), Bhavish Kumar (2640244), Suneel Kumar (2640263)
+  </footer>
 
-          <div id="quizMessageBox" class="quiz-msg"></div>
-
-          <div class="btn-row">
-            <button id="quizSafeBtn" type="button" class="btn-safe">Looks Safe</button>
-            <button id="quizScamBtn" type="button" class="btn-danger">Looks Like a Scam</button>
-            <button id="quizNextBtn" type="button" class="btn-secondary hidden">Next Message</button>
-          </div>
-
-          <div id="quizFeedback" class="advice-box hidden"></div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- Connect all 3 members' JS modules cleanly -->
-  <script src="scanner.js"></script> <!-- Member 2: Bhavish Kumar (2640244) -->
-  <script src="history.js"></script> <!-- Member 3: Suneel Kumar (2640263) -->
-  <script src="input.js"></script>   <!-- Member 1: Talha Kayani (2640248) -->
+  <!-- Load JS modules in order -->
+  <script src="scanner.js"></script>
+  <script src="history.js"></script>
+  <script src="input.js"></script>
 </body>
 </html>
