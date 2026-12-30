@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FakeCatch — Scam &amp; Phishing Message Detector</title>
-  <!-- Author: Talha Kayani (2640248) | Air University, Karachi Campus -->
+  <!-- Member 1: Talha Kayani (2640248) | Air University, Karachi Campus -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
-    <!-- Left Navigation Sidebar -->
+    <!-- Left Navigation Menu (Member 1) -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">FC</div>
@@ -19,9 +19,10 @@
         </div>
       </div>
 
-      <nav class="nav-menu" aria-label="Main navigation">
-        <button class="nav-btn active" type="button" data-tab="scanner">Message Scanner</button>
-        <button class="nav-btn" type="button" data-tab="quiz">Practice Quiz</button>
+      <nav class="nav-menu" aria-label="Main menu">
+        <button class="nav-btn active" type="button" data-tab="scanner">1. Scan Message</button>
+        <button class="nav-btn" type="button" data-tab="history">2. Scan History</button>
+        <button class="nav-btn" type="button" data-tab="quiz">3. Practice Quiz</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -36,8 +37,8 @@
     <div class="main-area">
       <header class="topbar">
         <div>
-          <h1 id="pageTitle">Dashboard</h1>
-          <p class="topbar-sub">100% offline &amp; private &mdash; pasted messages never leave your browser.</p>
+          <h1 id="pageTitle">Scan Message</h1>
+          <p class="topbar-sub">100% offline &amp; private &mdash; built with HTML, CSS &amp; JavaScript.</p>
         </div>
         <div class="topbar-actions">
           <span class="pill-offline">Offline Ready</span>
@@ -45,24 +46,23 @@
         </div>
       </header>
 
-      <!-- TAB 1: MESSAGE SCANNER -->
+      <!-- TAB 1: MESSAGE SCANNER (Member 1 Input + Member 2 Detection) -->
       <section id="tab-scanner" class="tab-panel active">
         <div class="grid-2">
-          <!-- Input Panel -->
           <div class="card">
             <h2 class="card-title">Paste Suspicious SMS, WhatsApp, or Email</h2>
-            <p class="card-desc">Supports up to 2,000 characters. Click Try Example for a quick demo.</p>
+            <p class="card-desc">Member 1 validates your text, then calls Member 2's detection engine.</p>
 
             <textarea
               id="msgInput"
               rows="6"
               maxlength="2000"
-              placeholder="Paste a suspicious message here (e.g. URGENT! Your bank account will be blocked...)"
+              placeholder="Paste a message here (e.g. URGENT! Verify account and share OTP at http://bank-verify.xyz)"
             ></textarea>
 
             <div class="meta-row">
               <span id="charCount">0 / 2,000 characters</span>
-              <span class="hint-text">Checks urgency, OTP, links &amp; prize scams</span>
+              <span id="inputError" class="error-text"></span>
             </div>
 
             <div class="btn-row">
@@ -71,14 +71,12 @@
               <button id="clearBtn" type="button" class="btn-ghost">Clear</button>
             </div>
 
-            <!-- Highlighted preview shown after scanning -->
             <div id="previewWrap" class="preview-wrap hidden">
               <div class="preview-label">Highlighted Red-Flag Preview</div>
               <div id="highlightedText" class="preview-box"></div>
             </div>
           </div>
 
-          <!-- Analysis Result Panel -->
           <div class="card">
             <h2 class="card-title">Analysis Results</h2>
             <p class="card-desc" id="scanTimeText">Waiting for a message to scan.</p>
@@ -97,48 +95,55 @@
             <div id="verdictBadge" class="verdict neutral">READY TO SCAN</div>
 
             <div id="flagsContainer" class="flags-grid">
-              <div class="empty-flags">No red flags checked yet. Paste a message and click <strong>Scan Message</strong>.</div>
+              <div class="empty-flags">Paste a message and click <strong>Scan Message</strong>.</div>
             </div>
 
             <div id="adviceBox" class="advice-box hidden"></div>
           </div>
         </div>
+      </section>
 
-        <!-- History Table -->
-        <div class="card history-card">
+      <!-- TAB 2: SCAN HISTORY & FILE EXPORT (Member 3) -->
+      <section id="tab-history" class="tab-panel">
+        <div class="card">
           <div class="history-head">
             <div>
-              <h2 class="card-title">Recent Scan History</h2>
-              <p class="card-desc">Saves your last 5 scans locally using browser <code>localStorage</code>.</p>
+              <h2 class="card-title">Previous Scan Records</h2>
+              <p class="card-desc">Saved in browser storage. Export anytime as <code>scan_history.txt</code>.</p>
             </div>
-            <button id="clearHistoryBtn" type="button" class="btn-ghost">Clear History</button>
+            <div class="btn-row">
+              <button id="downloadTxtBtn" type="button" class="btn-primary">Download scan_history.txt</button>
+              <button id="clearHistoryBtn" type="button" class="btn-ghost">Clear History</button>
+            </div>
           </div>
+
+          <div id="historyStatus" class="status-msg hidden"></div>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Message Preview</th>
-                  <th>Scanned</th>
+                  <th>Date &amp; Time</th>
                   <th>Risk Score</th>
-                  <th>Status</th>
+                  <th>Verdict</th>
                 </tr>
               </thead>
               <tbody id="historyBody">
-                <tr><td colspan="4" class="empty-row">No scans saved yet.</td></tr>
+                <tr><td colspan="4" class="empty-row">No scan records saved yet.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: PRACTICE QUIZ -->
+      <!-- TAB 3: PRACTICE QUIZ -->
       <section id="tab-quiz" class="tab-panel">
         <div class="card quiz-card">
           <div class="history-head">
             <div>
               <h2 class="card-title">Scam-Spotting Practice Quiz</h2>
-              <p class="card-desc">Can you tell which messages are safe and which ones are phishing attempts?</p>
+              <p class="card-desc">Test your instincts on safe vs. phishing messages.</p>
             </div>
             <span id="quizScoreBadge" class="pill-offline">Score: 0 / 0</span>
           </div>
@@ -157,8 +162,9 @@
     </div>
   </div>
 
-  <!-- Load logic modules at bottom so HTML elements exist first -->
-  <script src="scanner.js"></script>
-  <script src="features.js"></script>
+  <!-- Connect all 3 members' JS modules cleanly -->
+  <script src="scanner.js"></script> <!-- Member 2: Bhavish Kumar (2640244) -->
+  <script src="history.js"></script> <!-- Member 3: Suneel Kumar (2640263) -->
+  <script src="input.js"></script>   <!-- Member 1: Talha Kayani (2640248) -->
 </body>
 </html>

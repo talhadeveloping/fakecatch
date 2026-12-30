@@ -1,53 +1,11 @@
 /*
- * FakeCatch Scam Detection Engine
- * Author: Bhavish Kumar (2640244) | Air University, Karachi Campus
- * Checks messages locally using simple, easy-to-explain keyword & URL rules.
+ * FakeCatch — Member 2: Bhavish Kumar (2640244)
+ * Role: Scam Detection System (Core Logic)
+ * Concepts: separate functions, if-else, logical operators (&&, ||),
+ *           string operations (toLowerCase, includes, replace), loops.
  */
 
-const RULES = [
-  {
-    id: "urgency",
-    label: "Urgency Tactics",
-    points: 25,
-    severity: "high",
-    reason: "Creates artificial panic or tight deadline to stop you from thinking.",
-    words: ["urgent", "immediately", "2 hours", "24 hours", "blocked", "suspended", "act now", "final warning"]
-  },
-  {
-    id: "otp",
-    label: "Requests OTP / PIN",
-    points: 30,
-    severity: "high",
-    reason: "Asks for private verification codes, passwords, or ID/card numbers.",
-    words: ["otp", "pin", "password", "cnic", "cvv", "verify code", "security code", "passcode"]
-  },
-  {
-    id: "domain",
-    label: "Suspicious Domain",
-    points: 21,
-    severity: "high",
-    reason: "Uses a cheap throwaway domain ending or shortened link to hide the destination.",
-    words: [".xyz", ".top", ".click", ".tk", ".ml", "bit.ly", "tinyurl", "shorturl"]
-  },
-  {
-    id: "http",
-    label: "Insecure HTTP Link",
-    points: 10,
-    severity: "warn",
-    reason: "Uses unencrypted HTTP instead of HTTPS when requesting an action.",
-    words: ["http://"]
-  },
-  {
-    id: "prize",
-    label: "Prize / Lottery Bait",
-    points: 20,
-    severity: "warn",
-    reason: "Promises free cash, rewards, or prizes you never entered to win.",
-    words: ["won prize", "lucky winner", "free cash", "lottery", "claim reward", "congratulations you won"]
-  }
-];
-
-// Escape special HTML characters so pasted text can never break the page
+// Safely escape HTML before showing highlighted preview
 function escapeHtml(str) {
   return str
     .replace(/&/g, "&amp;")
@@ -56,141 +14,155 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Escape regex characters inside a keyword before highlighting
 function escapeRegex(word) {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Core scanning function
-function analyzeMessage(text) {
-  const lower = text.toLowerCase();
-  let score = 0;
-  const triggered = [];
-  const matchedWords = [];
+// Detection Function 1: Suspicious keywords (OTP, Urgent, Password, Verify account, Prize)
+function checkSuspiciousWords(lowerText, flags, matchedWords) {
+  let points = 0;
 
-  for (const rule of RULES) {
-    const hits = rule.words.filter((word) => lower.includes(word));
-    if (hits.length > 0) {
-      score += rule.points;
-      triggered.push({
-        label: rule.label,
-        points: rule.points,
-        severity: rule.severity,
-        reason: rule.reason,
-        hits: hits
-      });
-      hits.forEach((h) => matchedWords.push({ word: h, severity: rule.severity }));
-    }
+  if (lowerText.includes("otp") || lowerText.includes("one time password")) {
+    points += 30;
+    flags.push({ label: "OTP Request", points: 30, severity: "high", reason: "Asks for your private one-time password." });
+    matchedWords.push({ word: "otp", severity: "high" });
   }
 
-  // Cap score strictly at 100
-  score = Math.min(score, 100);
+  if (lowerText.includes("urgent") || lowerText.includes("immediately") || lowerText.includes("2 hours")) {
+    points += 25;
+    flags.push({ label: "Urgency Tactics", points: 25, severity: "high", reason: "Creates panic to rush your decision." });
+    matchedWords.push({ word: "urgent", severity: "high" }, { word: "immediately", severity: "high" }, { word: "2 hours", severity: "high" });
+  }
 
-  let status = "Safe";
-  let cssClass = "safe";
-  let verdictText = "SAFE — No Major Red Flags";
-  let advice = "No common scam keywords were found. Still stay cautious if the sender is unknown.";
+  if (lowerText.includes("password") || lowerText.includes("pin") || lowerText.includes("cnic")) {
+    points += 25;
+    flags.push({ label: "Password / PIN Ask", points: 25, severity: "high", reason: "Requests sensitive account credentials." });
+    matchedWords.push({ word: "password", severity: "high" }, { word: "pin", severity: "high" }, { word: "cnic", severity: "high" });
+  }
 
+  if (lowerText.includes("verify account") || lowerText.includes("account blocked") || lowerText.includes("suspended")) {
+    points += 20;
+    flags.push({ label: "Verify Account Threat", points: 20, severity: "high", reason: "Threatens suspension to trick you into logging in." });
+    matchedWords.push({ word: "verify account", severity: "high" }, { word: "suspended", severity: "high" });
+  }
+
+  if (lowerText.includes("prize") || lowerText.includes("lucky winner") || lowerText.includes("lottery")) {
+    points += 20;
+    flags.push({ label: "Prize / Lottery Bait", points: 20, severity: "warn", reason: "Offers unrealistic free money or rewards." });
+    matchedWords.push({ word: "prize", severity: "warn" }, { word: "lucky winner", severity: "warn" }, { word: "lottery", severity: "warn" });
+  }
+
+  return points;
+}
+
+// Detection Function 2: Suspicious & insecure links
+function checkSuspiciousLinks(lowerText, flags, matchedWords) {
+  const hasHttp = lowerText.includes("http://");
+  const hasBadDomain =
+    lowerText.includes(".xyz") ||
+    lowerText.includes(".top") ||
+    lowerText.includes(".click") ||
+    lowerText.includes(".tk");
+  const hasShortLink = lowerText.includes("bit.ly") || lowerText.includes("tinyurl");
+
+  if (hasHttp && hasBadDomain) {
+    flags.push({ label: "HTTP + Suspicious Domain", points: 30, severity: "high", reason: "Unencrypted link using a throwaway domain." });
+    matchedWords.push({ word: "http://", severity: "high" }, { word: ".xyz", severity: "high" }, { word: ".click", severity: "high" });
+    return 30;
+  } else if (hasBadDomain || hasShortLink) {
+    flags.push({ label: "Suspicious / Short Link", points: 20, severity: "warn", reason: "Hides the true destination website." });
+    matchedWords.push({ word: "bit.ly", severity: "warn" }, { word: "tinyurl", severity: "warn" }, { word: ".xyz", severity: "warn" }, { word: ".click", severity: "warn" });
+    return 20;
+  } else if (hasHttp) {
+    flags.push({ label: "Insecure HTTP Link", points: 10, severity: "warn", reason: "Missing HTTPS encryption." });
+    matchedWords.push({ word: "http://", severity: "warn" });
+    return 10;
+  }
+
+  return 0;
+}
+
+// Convert numeric score into Safe / Suspicious / High Risk
+function getRiskVerdict(score) {
   if (score >= 60) {
-    status = "High Risk";
-    cssClass = "high";
-    verdictText = "HIGH RISK — Likely Scam";
-    advice = "Verdict: Strong phishing signs detected. Do NOT click any link, reply, or share your OTP.";
+    return { status: "High Risk", cssClass: "high", text: "HIGH RISK — Likely Scam", advice: "Do NOT click any link, reply, or share your OTP." };
   } else if (score >= 30) {
-    status = "Suspicious";
-    cssClass = "warn";
-    verdictText = "SUSPICIOUS — Verify Sender";
-    advice = "Verdict: Caution advised. Contact the company directly using their official app or number.";
+    return { status: "Suspicious", cssClass: "warn", text: "SUSPICIOUS — Verify Sender", advice: "Double-check directly through the official app or helpline." };
+  } else {
+    return { status: "Safe", cssClass: "safe", text: "SAFE — No Major Red Flags", advice: "No common scam keywords found. Still stay cautious." };
   }
-
-  return { score, status, cssClass, verdictText, advice, triggered, matchedWords };
 }
 
-// Highlight matched scam words inside a safe escaped preview box
-function buildHighlightedPreview(text, matchedWords) {
-  let html = escapeHtml(text);
-  // Sort longest words first so longer phrases highlight cleanly
-  const sorted = [...matchedWords].sort((a, b) => b.word.length - a.word.length);
-  const seen = new Set();
-
-  for (const item of sorted) {
-    if (seen.has(item.word)) continue;
-    seen.add(item.word);
-    const cls = item.severity === "high" ? "flag-high" : "flag-warn";
-    const regex = new RegExp("(" + escapeRegex(escapeHtml(item.word)) + ")", "gi");
-    html = html.replace(regex, `<mark class="${cls}">$1</mark>`);
-  }
-  return html;
-}
-
-// Update the circular SVG gauge (circumference = 2 * pi * 50 ≈ 314.16)
 function updateGauge(score, cssClass) {
   const circle = document.getElementById("gaugeProgress");
   const circumference = 314.16;
-  const offset = circumference - (score / 100) * circumference;
-  circle.style.strokeDashoffset = offset;
-
+  circle.style.strokeDashoffset = circumference - (score / 100) * circumference;
   const colors = { safe: "#16a34a", warn: "#d97706", high: "#dc2626" };
   circle.style.stroke = colors[cssClass] || "#2563eb";
   document.getElementById("scoreValue").textContent = score;
 }
 
-// Render scan results to the screen
-function renderScanResult(text, result) {
-  updateGauge(result.score, result.cssClass);
+function buildHighlightedHtml(text, matchedWords) {
+  let html = escapeHtml(text);
+  const seen = new Set();
 
+  for (let i = 0; i < matchedWords.length; i++) {
+    const word = matchedWords[i].word;
+    if (seen.has(word)) continue;
+    seen.add(word);
+    const cls = matchedWords[i].severity === "high" ? "flag-high" : "flag-warn";
+    const regex = new RegExp("(" + escapeRegex(word) + ")", "gi");
+    html = html.replace(regex, `<mark class="${cls}">$1</mark>`);
+  }
+  return html;
+}
+
+// Main detection function called by Member 1 (input.js)
+function runScamScan(message) {
+  const lowerText = message.toLowerCase();
+  const flags = [];
+  const matchedWords = [];
+
+  let riskScore = 0;
+  riskScore += checkSuspiciousWords(lowerText, flags, matchedWords);
+  riskScore += checkSuspiciousLinks(lowerText, flags, matchedWords);
+  if (riskScore > 100) riskScore = 100;
+
+  const verdict = getRiskVerdict(riskScore);
+
+  // Update UI
+  updateGauge(riskScore, verdict.cssClass);
   const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   document.getElementById("scanTimeText").textContent = "Scanned at " + now;
 
   const badge = document.getElementById("verdictBadge");
-  badge.textContent = result.verdictText;
-  badge.className = "verdict " + result.cssClass;
+  badge.textContent = verdict.text;
+  badge.className = "verdict " + verdict.cssClass;
 
   const container = document.getElementById("flagsContainer");
-  if (result.triggered.length === 0) {
-    container.innerHTML =
-      '<div class="empty-flags">No scam patterns triggered. Looks clean based on local rules.</div>';
+  if (flags.length === 0) {
+    container.innerHTML = '<div class="empty-flags">No scam patterns triggered. Looks clean.</div>';
   } else {
-    container.innerHTML = result.triggered
+    container.innerHTML = flags
       .map(
-        (flag) => `
+        (f) => `
         <div class="flag-card">
           <div class="flag-top">
-            <span>${flag.label}</span>
-            <span class="flag-pts ${flag.severity}">+${flag.points}</span>
+            <span>${f.label}</span>
+            <span class="flag-pts ${f.severity}">+${f.points}</span>
           </div>
-          <div class="flag-desc">${flag.reason}</div>
+          <div class="flag-desc">${f.reason}</div>
         </div>`
       )
       .join("");
   }
 
   const adviceBox = document.getElementById("adviceBox");
-  adviceBox.textContent = result.advice;
+  adviceBox.textContent = "Verdict: " + verdict.advice;
   adviceBox.classList.remove("hidden");
 
-  const previewWrap = document.getElementById("previewWrap");
-  document.getElementById("highlightedText").innerHTML = buildHighlightedPreview(
-    text,
-    result.matchedWords
-  );
-  previewWrap.classList.remove("hidden");
+  document.getElementById("highlightedText").innerHTML = buildHighlightedHtml(message, matchedWords);
+  document.getElementById("previewWrap").classList.remove("hidden");
+
+  return { score: riskScore, status: verdict.status, cssClass: verdict.cssClass };
 }
-
-// Wire Scan button click
-document.getElementById("scanBtn").addEventListener("click", () => {
-  const input = document.getElementById("msgInput");
-  const text = input.value.trim();
-  if (!text) {
-    input.focus();
-    return;
-  }
-
-  const result = analyzeMessage(text);
-  renderScanResult(text, result);
-
-  // Connect to Suneel's history saver if features.js is loaded
-  if (typeof saveScanToHistory === "function") {
-    saveScanToHistory(text, result.score, result.status, result.cssClass);
-  }
-});
